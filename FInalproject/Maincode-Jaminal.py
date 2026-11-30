@@ -12,51 +12,29 @@ copiedinput = []
 firstletter = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z","a", 
           "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z"]
 steplimit = 1
-
+integer = ["1","2","3","4","5","6","7","8","9","0",","]
 class groupcommand:
     def __init__(self):
         self.labelindicator = ""
         self.temporarylist = []
-        self.counter = 0
         self.textfile = open("source.txt","r")
         self.textfile1 = open("source.txt","r")
         
     def  groupmethod(self):
-        current_label = None
-        last_nonblank_line = None
-
-        for x, y in enumerate(self.textfile, start=1):
+         for x, y in enumerate(self.textfile, start = 1 ):
             i = y.strip().split()
-
-            # Ignore blank lines. They are not part of a label's instruction range.
-            if not i:
-                continue
-
-            labelstring = i[0]
-
-            # A label must have an instruction on the same line.
-            if len(i) >= 2 and labelstring.endswith(":"):
-                # Finish the previous label at the last nonblank source line.
-                if current_label is not None:
-                    labeldictionary[current_label][1] = last_nonblank_line
-
-                # Remove only the final colon from the label name.
-                labelname = labelstring[:-1]
-                current_label = labelstring
-
-                labelnocolon.append(labelname)
-                labelwithcolon.append(labelstring)
-
-                # Store [start line, end line]. The end is filled in when
-                # the next label is found, or after the file has been read.
-                labeldictionary[current_label] = [x, None]
-
-            # Keep track of the last nonblank source line in the current section.
-            last_nonblank_line = x
-
-        # Finish the final label at the last nonblank line in the file.
-        if current_label is not None:
-            labeldictionary[current_label][1] = last_nonblank_line
+            
+            if len(i) == 0:
+                        continue
+                    
+            if len(i) >=2:
+                self.labelindicator = str(i[0])
+                if self.labelindicator.endswith(":") :
+                        labelnocolon.append(self.labelindicator.replace(":",""))
+                        labelwithcolon.append(self.labelindicator)
+                        self.temporarylist.append(x)
+                        labeldictionary[self.labelindicator] = self.temporarylist.copy()
+                        self.temporarylist.clear()
             
     def filereading(self):
         for x, y in enumerate(self.textfile1, start = 1 ):
@@ -127,8 +105,15 @@ class errorchecker:
                                 l = labeldictionary[p]
                                 a = l[0]        
                                 print(f"The label {x} is an invalid label in the line {a}")
-                                exit()    
-                        
+                                exit()
+                                
+            for i in labelwithcolon:
+                m = str(i[:-1])
+                if m.endswith(":"):
+                    w = labeldictionary[i]
+                    d = w[0]    
+                    print(f"label {i} is an invalid label in the line {d}")  
+                    exit()
                                                  
         def syntaxchecker(self):
             for x, y in instructiondictionary.items():
@@ -185,20 +170,21 @@ class turingmachine:
         global steplimit
         self.list = [" "] * len(inputlist)
         self.list[self.pointer] = self.arrow   
-        
+       
         print(self.list)
         print(inputlist)      
         print(f"status: {status}") 
-        print(f"Instructions: { instructiondictionary[self.i ]}")
+        print(f" Instructions: { instructiondictionary[self.i ]}")
                     
         while self.i <= len(instructiondictionary):
                 
             y = instructiondictionary[self.i]
-            
         
             if operation  == "1":
                 input("press enter to proceed: ")
+        
             
+                
             if self.programcounter >= steplimit:
                 if y[0] in ["HALT"]:
                         status = "Halted"
@@ -212,15 +198,15 @@ class turingmachine:
                         
                         print(self.list)
                         print(inputlist) 
+                        input("press enter to proceed:")
                         self.resetvalues()
                 else:   
                         status = "Limit Reach"
                         print(f"Status: {status}") 
                         print(f"Limit Reach for {steplimit} step ")
+                        input("press enter to proceed:")
                         self.resetvalues()
-                        
             
-                
             if   str(y[0])  in ["LEFT"] :
                     self.programcounter +=1
                     self.pointer -=1  
@@ -229,7 +215,7 @@ class turingmachine:
                             self.pointer = 0    
                                
                     self.i +=1
-                    self.statusfortape()        
+                    self.statusfortape()                            
 
             elif    str(y[0])  in ["RIGHT"] :
                     self.programcounter +=1
@@ -255,6 +241,7 @@ class turingmachine:
                     
                     print(self.list)
                     print(inputlist) 
+                    input("press enter to proceed:")
                     self.resetvalues()
                             
             elif str(y[0])  in ["WRITE"]   and y[1] in symbol:
@@ -285,9 +272,13 @@ class turingmachine:
                     else:
                         self.i +=1
                         self.statusfortape()      
+                
+                
+                        
                           
         status = "ERROR"
         print(f"Status: {status}") 
+        input("press enter to proceed:")
         self.resetvalues()
         
     def statusfortape(self):
@@ -298,7 +289,9 @@ class turingmachine:
         print(f"Head Index: {self.pointer}")
         print(self.list)
         print(inputlist) 
-        print(f"Next Instructions: { instructiondictionary[self.i ]}")
+         
+        if self.i <= len(instructiondictionary):
+                print(f"Next Instructions: { instructiondictionary[self.i ]}")
         
     def resetvalues(self):
         global inputlist    
@@ -354,25 +347,42 @@ class inputs:
         global steplimit
         
         
-        steplimit = int(input("Give positive steplimit number:"))
+        print(f"Choose operation in the positive steplimit: \n 1. Custom \n 2. default")
         
+        choice = str(input("Type the number here of your chosen operation: "))
+        
+        if choice ==  "1":
+            custom = str(input("Give positive steplimit number:"))
+            for x in custom:
+                if x not in integer:
+                    print(f"The input {custom} is not an valid positive number")
+                    exit()
+                    
+            replace = int(custom.replace(",",""))
+            steplimit = replace
+            
+        elif choice == "2":
+             steplimit =  10000
+             
+        else:
+            self.userinput1()
+           
         if steplimit <= 0:
-                print(f"The number given is not a positive steplimit number ")
+                print(f"The input {steplimit} is not an valid positive number")
                 exit()
         
         userinput= str(input('What the initial tape:'))
-        newinput = userinput.strip()
         copiedinput = inputlist.copy()
         
-        if len(newinput) == 0:
+        if len(userinput) == 0:
              inputlist.extend("_")
              copiedinput = inputlist.copy()
              print(inputlist)
              return
     
-        for l in newinput:
+        for l in userinput:
                 if  l.isspace() :
-                        print(f"There whitespace on the input {userinput1}") 
+                        print(f"There whitespace on the input {userinput}") 
                         exit()
                         
                 inputlist.extend(l)  
@@ -390,12 +400,12 @@ if __name__ == "__main__":
         errorcheckers.duplicatelabel_invalidformat()
     
         groupobject.groupmethod()
-
+        
         errorcheckers.validlabel()
 
         groupobject.filereading()
         errorcheckers.syntaxchecker()
- 
+        
         userinputs.userinput1()
         
         turingmachineobject.chosenoperation()
