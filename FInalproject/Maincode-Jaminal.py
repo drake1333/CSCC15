@@ -12,38 +12,47 @@ copiedinput = []
 firstletter = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z","a", 
           "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z"]
 steplimit = 1
-integer = ["1","2","3","4","5","6","7","8","9","0",","]
+integer = ["1","2","3","4","5","6","7","8","9","0"]
+
 class groupcommand:
     def __init__(self):
         self.labelindicator = ""
         self.temporarylist = []
         self.textfile = open("source.txt","r")
         self.textfile1 = open("source.txt","r")
+        self.counter =0 
+        self.counter1 =0
         
     def  groupmethod(self):
-         for x, y in enumerate(self.textfile, start = 1 ):
-            i = y.strip().split()
+         for x  in self.textfile:
+            i = x.strip().split()
+            
             
             if len(i) == 0:
                         continue
-                    
+                
+            self.counter += 1     
             if len(i) >=2:
                 self.labelindicator = str(i[0])
                 if self.labelindicator.endswith(":") :
                         labelnocolon.append(self.labelindicator.replace(":",""))
                         labelwithcolon.append(self.labelindicator)
-                        self.temporarylist.append(x)
+                        self.temporarylist.append(self.counter)
                         labeldictionary[self.labelindicator] = self.temporarylist.copy()
                         self.temporarylist.clear()
             
     def filereading(self):
-        for x, y in enumerate(self.textfile1, start = 1 ):
-                q = y.strip().split()
+        for x in self.textfile1:
+            
+                q = x.strip().split()
+                
                 if len(q) == 0:
                         continue
                 
-                instructiondictionary[x] = q
-                a =  instructiondictionary [x]
+                self.counter1 +=1 
+                instructiondictionary[self.counter1] = q
+                
+                a =  instructiondictionary [self.counter1]
                 
                 if len(a) >=2:
                         if str(a[0]).endswith(":"):
@@ -55,7 +64,6 @@ class groupcommand:
 class errorchecker:
         def __init__(self):
              self.file =  open("source.txt","r")
-             self.file1 =  open("source.txt","r") 
              self.counterforempty = 0
              self.temporarylist = [] 
              
@@ -72,18 +80,18 @@ class errorchecker:
                         
                    #duplicate label and the label have no command afterward
         def duplicatelabel_invalidformat(self):
-                for  x ,y in enumerate(self.file1, start =1) :
-                        i = y.strip().split() 
-                       
-                        if len(i) >= 2:
-                                labelstring = str(i[0])
+            
+                for   x, y  in instructiondictionary.items():
+                        print(labeldictionary)
+                        if len(y) >= 2:
+                                labelstring = str(y[0])
                                 if labelstring.endswith(":"):
                                         self.temporarylist.append(labelstring)
                                         if self.temporarylist.count(labelstring) >= 2:
                                                 print(f"the label {labelstring} is duplicate label in the line {x}")   
                                                 exit()
-                        if len(i) == 1:
-                                labelstring2 = str(i[0])
+                        if len(y) == 1:
+                                labelstring2 = str(y[0])
                                 if labelstring2.endswith(":"):
                                         print(f"The label {labelstring2} have no command afterward. which is an invalid format of label in the line {x} ")        
                                         exit()
@@ -162,7 +170,7 @@ class turingmachine:
         self.pointer = 0
         self.i = 1
         self.list = []
-        self.arrow = "↓"
+        self.arrow = "↑"
         self.programcounter = 0
         
     def finitestatecontrol(self):  
@@ -171,10 +179,10 @@ class turingmachine:
         self.list = [" "] * len(inputlist)
         self.list[self.pointer] = self.arrow   
        
-        print(self.list)
+        
         print(inputlist)      
         print(f"status: {status}") 
-        print(f" Instructions: { instructiondictionary[self.i ]}")
+        print(f"Instructions: { instructiondictionary[self.i ]}")
                     
         while self.i <= len(instructiondictionary):
                 
@@ -186,21 +194,22 @@ class turingmachine:
             
                 
             if self.programcounter >= steplimit:
-                if y[0] in ["HALT"]:
-                        status = "Halted"
-                        print(f"Status: {status}") 
-                        print(f"Total Steps: {self.programcounter}")
-                        
-                        self.list = [" "] * len(inputlist)
-                        self.list[self.pointer] = self.arrow
+                    
+                #if y[0] in ["HALT"]:
+                 #       status = "Halted"
+                  #      print(f"Status: {status}") 
+                   #     print(f"Total Steps: {self.programcounter}")
+                       
+                    #    self.list = [" "] * len(inputlist)
+                     #   self.list[self.pointer] = self.arrow
                 
-                        print(f"Head Index: {self.pointer}")
+                      #  print(f"Head Index: {self.pointer}")
                         
-                        print(self.list)
-                        print(inputlist) 
-                        input("press enter to proceed:")
-                        self.resetvalues()
-                else:   
+                       # print(self.list)
+                        #print(inputlist) 
+                        #input("press enter to proceed:")
+                        #self.resetvalues()
+                #else:   
                         status = "Limit Reach"
                         print(f"Status: {status}") 
                         print(f"Limit Reach for {steplimit} step ")
@@ -233,15 +242,18 @@ class turingmachine:
                     status = "Halted"
                     print(f"Status: {status}") 
                     print(f"Total Steps: {self.programcounter}")
+                    print(f"Head Index: {self.pointer}")
                     
                     self.list = [" "] * len(inputlist)
                     self.list[self.pointer] = self.arrow
-        
-                    print(f"Head Index: {self.pointer}")
+                    indices = [str(i) for i in range(0, len(inputlist))]
                     
-                    print(self.list)
-                    print(inputlist) 
+                    
+                    print(f"Cell indices: {indices}")
+                    print(f"Tape  Window: {inputlist}") 
                     input("press enter to proceed:")
+                    
+                    
                     self.resetvalues()
                             
             elif str(y[0])  in ["WRITE"]   and y[1] in symbol:
@@ -278,20 +290,37 @@ class turingmachine:
                           
         status = "ERROR"
         print(f"Status: {status}") 
+        print(f"Total Steps: {self.programcounter}")
+        print(f"Head Index: {self.pointer}")
+        
+        self.list = [" "] * len(inputlist)
+        self.list[self.pointer] = self.arrow
+        indices = [str(i) for i in range(0, len(inputlist))]
+        
+        
+        print(f"Cell indices: {indices}")
+        print(f"Tape  Window: {inputlist}") 
         input("press enter to proceed:")
+        
         self.resetvalues()
         
     def statusfortape(self):
         print(f"Total steps: {self.programcounter}")
+        print(f"Head Index: {self.pointer}")
+        
         self.list = [" "] * len(inputlist)
+        indices = [str(i) for i in range(0, len(inputlist))]
         self.list[self.pointer] = self.arrow
         
-        print(f"Head Index: {self.pointer}")
-        print(self.list)
-        print(inputlist) 
-         
+        print(f"Cell indices: {indices}")
+        print(f"Tape  Window: {inputlist}")
+       
+        
         if self.i <= len(instructiondictionary):
                 print(f"Next Instructions: { instructiondictionary[self.i ]}")
+    
+        
+        
         
     def resetvalues(self):
         global inputlist    
@@ -304,9 +333,13 @@ class turingmachine:
         if choice =="1":
                 print("Reject: Reset Required")
                 self.resetvalues()
+                return
+        
         elif choice == "2": 
                 print("Reject: Reset Required")
                 self.resetvalues() 
+                return
+        
         elif choice == "3":              
                 operation = "2"
                 status = "Running"
@@ -315,6 +348,7 @@ class turingmachine:
                 self.i = 1
                 self.programcounter = 0
                 self.chosenoperation()
+                return
         else:
               self.resetvalues()
     
@@ -347,7 +381,7 @@ class inputs:
         global steplimit
         
         
-        print(f"Choose operation in the positive steplimit: \n 1. Custom \n 2. default")
+        print(f"Choose operation in the positive steplimit: \n 1. Custom \n 2. Default")
         
         choice = str(input("Type the number here of your chosen operation: "))
         
@@ -357,9 +391,7 @@ class inputs:
                 if x not in integer:
                     print(f"The input {custom} is not an valid positive number")
                     exit()
-                    
-            replace = int(custom.replace(",",""))
-            steplimit = replace
+            steplimit = int(custom)
             
         elif choice == "2":
              steplimit =  10000
@@ -374,7 +406,7 @@ class inputs:
         userinput= str(input('What the initial tape:'))
         copiedinput = inputlist.copy()
         
-        if len(userinput) == 0:
+        if len(userinput) > 0:
              inputlist.extend("_")
              copiedinput = inputlist.copy()
              print(inputlist)
@@ -396,20 +428,19 @@ if __name__ == "__main__":
         turingmachineobject = turingmachine()
         
         # Method
+        
+        groupobject.groupmethod()
+        groupobject.filereading()
+        
         errorcheckers.rejectemptyprogramchecker()
         errorcheckers.duplicatelabel_invalidformat()
-    
-        groupobject.groupmethod()
-        
         errorcheckers.validlabel()
-
-        groupobject.filereading()
         errorcheckers.syntaxchecker()
         
-        userinputs.userinput1()
+        print(labeldictionary)
+        print(instructiondictionary)
         
+        userinputs.userinput1()
         turingmachineobject.chosenoperation()
         
-        turingmachineobject.finitestatecontrol()
-
-        
+       
