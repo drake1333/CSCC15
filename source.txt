@@ -1,6 +1,2 @@
-Start: RIGHT
-WRITE 1
-
-
 RIGHT
-WRITE 1
+RIGHT

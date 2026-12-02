@@ -223,17 +223,19 @@ class turingmachine:
                         #input("press enter to proceed:")
                         #self.resetvalues()
                 #else:   
-                        status = "Limit Reach"
+                        status = "LIMIT REACH"
                         print(f"Status: {status}") 
                         print(f"Limit Reach for {steplimit} step ")
                         print(f"Total Steps: {self.programcounter}")
                         print(f"Head Index: {self.pointer}")
-                    
+                        self.list = [" "] * len(inputlist)
+                        self.list[self.pointer] = self.arrow
                         indices = [str(i) for i in range(0, len(inputlist))]
                     
                     
                         print(f"Cell indices: {indices}")
                         print(f"Tape  Window: {inputlist}") 
+                        print(f"Head  Marker: {self.list}")
                         input("press enter to proceed:")
                         
                         return self.resetvalues()
@@ -261,16 +263,20 @@ class turingmachine:
                     
             elif  str(y[0])  in ["HALT"] :
                     self.programcounter +=1      
-                    status = "Halted"
+                    status = "HALTEDd"
                     print(f"Status: {status}") 
                     print(f"Total Steps: {self.programcounter}")
                     print(f"Head Index: {self.pointer}")
+                    self.list = [" "] * len(inputlist)
+                    self.list[self.pointer] = self.arrow
+                    
                     
                     indices = [str(i) for i in range(0, len(inputlist))]
                     
                     
                     print(f"Cell indices: {indices}")
                     print(f"Tape  Window: {inputlist}") 
+                    print(f"Head  Marker: {self.list}")
                     input("press enter to proceed:")
                     
                     
@@ -307,15 +313,20 @@ class turingmachine:
                 
                 
         status = "ERROR"
-        print(f"Status: {status}") 
+        print(f"Status: {status}")
+        print(" Falling past the final instruction without executing HALT is a runtime error ") 
         print(f"Total Steps: {self.programcounter}")
         print(f"Head Index: {self.pointer}")
+        self.list = [" "] * len(inputlist)
+        self.list[self.pointer] = self.arrow
+        
         
         indices = [str(i) for i in range(0, len(inputlist))]
         
         
         print(f"Cell indices: {indices}")
         print(f"Tape  Window: {inputlist}") 
+        print(f"Head  Marker: {self.list}")
         input("press enter to proceed:")
         
         return self.resetvalues()
@@ -323,6 +334,8 @@ class turingmachine:
     def statusfortape(self):
         print(f"Total steps: {self.programcounter}")
         print(f"Head Index: {self.pointer}")
+        self.list = [" "] * len(inputlist)
+        self.list[self.pointer] = self.arrow
         
         indices = [str(i) for i in range(0, len(inputlist))]
         
@@ -330,7 +343,7 @@ class turingmachine:
 
         print(f"Cell indices: {indices}")
         print(f"Tape  Window: {inputlist}")
-       
+        print(f"Head  Marker: {self.list}")
         
         if self.i <= len(instructiondictionary):
                 print(f"Next Instructions: { instructiondictionary[self.i ]}")
@@ -385,7 +398,7 @@ class turingmachine:
                 status = "Running"
                 self.finitestatecontrol()
         else:
-                self.chosenoperation()
+                return self.chosenoperation()
               
 class inputs:
    def __init__(self):
