@@ -9,7 +9,7 @@ inputlist = []
 operation = ""
 status = ""
 copiedinput = []
-firstletter = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z","a", 
+firstletterlist = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z","a", 
           "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z"]
 steplimit = 1
 integer = ["1","2","3","4","5","6","7","8","9","0"]
@@ -35,14 +35,13 @@ class groupcommand:
             if len(i) >=2:
                 self.labelindicator = str(i[0])
                 if self.labelindicator.endswith(":") :
-                        labelnocolon.append(self.labelindicator.replace(":",""))
+                        labelnocolon.append(self.labelindicator[:-1])
                         labelwithcolon.append(self.labelindicator)
                         self.temporarylist.append(self.counter)
                         labeldictionary[self.labelindicator] = self.temporarylist.copy()
                         linedictionary[self.labelindicator] = x 
                         self.temporarylist.clear()
                         
-            
     def filereading(self):
         for x, y in enumerate(self.textfile1, start=1):
             
@@ -104,42 +103,35 @@ class errorchecker:
                                         print(f"The label {labelstring2} have no command afterward. which is an invalid format of label in the line {x}")        
                                         exit()
                                        
-        def validlabel(self):
-            for x in labelnocolon:# if the first letter of the label is valid
-                m = x[:1]    
-                if m not in firstletter:
+        def validlabel(self): # check if the label follow the guidelines
+            for x in labelnocolon:
+                first = x[:1]    
+                
+                if x.endswith(":"): # 
+                    p = x + ":" 
+                    w = labeldictionary[p]
+                    a = w[0]    
+                    print(f"label {p} is invalid due  having two or more colon at the end in the line {linedictionary[a]}")  
+                    exit()
+                    
+                elif first not in firstletterlist:
                         p = x + ":"
                         l = labeldictionary[p]
                         a = l[0]        
-                        print(f"The label {x} has invalid first letter symbol in the line {a}")
+                        print(f"The label {x} has invalid first letter symbol in the line {linedictionary[a]}")
                         exit()
                         
                 n = x[1:]
-                for y in n: # second to last of the label is valid
+                for y in n: # second to the last letter checker
                         if y not in symbol:
                                 p = x + ":"
                                 l = labeldictionary[p]
                                 a = l[0]        
-                                print(f"The label {x} has invalid symbol on the second letter to the end in the line {a}")
+                                print(f"The label {x} has invalid symbol on the second letter to the end in the line {linedictionary[a]}")
                                 exit()
                                 
-            for i in labelwithcolon: 
-                m = str(i[:-1])
-                k = m[1:]
-                if m.endswith(":"):# to see if the end of the label has two or more colon
-                    w = labeldictionary[i]
-                    d = w[0]    
-                    print(f"label {i} has two or more colon at the end in the line {linedictionary[d]}")  
-                    exit()
-                
-                for s in k:  
-                        if s not in symbol:# to if in the second to end of label has colon
-                                w = labeldictionary[i]
-                                d = w[0] 
-                                print(f"label {i} has a colon at the second to the end of the label in the line {linedictionary[d]}") 
-                                exit()
-                                      
-        def syntaxchecker(self):
+            
+        def syntaxchecker(self):# checking all the error cases that the instruction may encounter
             for x, y in instructiondictionary.items():
                 
                 if y[0] in ["LEFT","RIGHT","HALT"]  and len(y) ==1:
@@ -150,31 +142,31 @@ class errorchecker:
                      exit()
                      
                 elif len(y) >=6:
-                        print (f"The Instruction {y} has 6 or more word on the line. which is invalid in turing machine in the line {linedictionary[x]}")
+                        print (f"The Instruction {y} has 6 or more word on the line . which is invalid in turing machine in the line {linedictionary[x]}")
                         exit()
                 
                 elif   str(y[0]) in ["GOTO"] and len(y) ==2:        
                         if y[1]  not in  labelnocolon:
-                                print(f" the label {y[1]} is  invalid due to not having any label with this name in the program in the line {linedictionary[x]}")
+                                print(f" the label {y[1]} is  invalid in GOTO due to not having any label with this name in the program in the line {linedictionary[x]}")
                                 exit()
                    
                 elif   str(y[0]) in ["WRITE"] and len(y) ==2:                      
                         if y[1]  not in  symbol:
-                                print(f" the symbol {y[1]} is invalid due to having no such symbol in the valid list in the line {linedictionary[x]}")
+                                print(f" the symbol {y[1]} is invalid in WRITE due to having no such symbol in the valid list in the line {linedictionary[x]}")
                                 exit()
                                 
                 elif   str(y[0]) in ["IF"] and len(y)==4: 
                         if  str(y[2]) in  ["GOTO"]:
                                 if y[1]  not in symbol :
-                                        print(f" the symbol {y[1]} is invalid due to having no such symbol in the valid list in the line {linedictionary[x]}")
+                                        print(f" the symbol {y[1]} is invalid in IF GOTO due to having no such symbol in the valid list in the line {linedictionary[x]}")
                                         exit()
                                 
                                 if y[3]  not in  labelnocolon:
-                                        print(f" the label  {y[3]} is invalid due to not having any label with this name in the program  in the line {linedictionary[x]}")
+                                        print(f" the label  {y[3]} is invalid in IF GOTO due to not having any label with this name in the program  in the line {linedictionary[x]}")
                                         exit()
                                         
                         else:
-                                print(f"the Instruction {y[2]} is invalid needing a goto in IF in the line {linedictionary[x]}")
+                                print(f"the Instruction {y[2]} is invalid needing a GOTO keyword on it in the line {linedictionary[x]}")
                                 exit()
                                 
                 else:
@@ -189,7 +181,7 @@ class turingmachine:
         self.arrow = "↑"
         self.stepcount = 0
         
-    def finitestatecontrol(self):  
+    def finitestatecontrol(self):  #that runs the turing machine
         global status
         global steplimit
                 
@@ -199,22 +191,10 @@ class turingmachine:
         
             if self.stepcount >= steplimit:
                 status = "LIMIT REACHED"
-                print(f"Status: {status}") 
                 print(f"Limit Reach for {steplimit} step ")
-                print(f"Total Steps: {self.stepcount}")
-                print(f"Head Index: {self.pointer}")
-                
-                self.list = [" "] * len(inputlist)
-                self.list[self.pointer] = self.arrow
-                indices = [str(i) for i in range(0, len(inputlist))]
-                
-                
-                print(f"Cell indices: {indices}")
-                print(f"Tape  Window: {inputlist}") 
-                print(f"Head  Marker: {self.list}")
-                input("press enter to proceed:")
-                
-                return self.fouroperation()
+    
+                self.statusfortape()  
+                return 
         
             if   str(y[0])  in ["LEFT"] :
                     self.stepcount +=1
@@ -224,11 +204,10 @@ class turingmachine:
                             self.pointer = 0    
                                
                     self.i +=1
-                                            
-                
-                    if operation  == "1":
-                        self.statusfortape()    
-                        return self.fouroperation()
+                                        
+                    if operation == "1":     
+                        self.statusfortape()  
+                        return 
                 
             elif    str(y[0])  in ["RIGHT"] :
                     self.stepcount +=1
@@ -239,35 +218,36 @@ class turingmachine:
                             
                     self.i +=1
                         
-                    if operation  == "1":
-                        self.statusfortape()    
-                        return self.fouroperation()
+                    if operation == "1":     
+                        self.statusfortape()  
+                        return   
                     
-                 
             elif  str(y[0])  in ["HALT"] :
                     self.stepcount +=1      
                     status = "HALTED"
-                    print(f"Status: {status}") 
-                    print(f"Total Steps: {self.stepcount}")
+                    print("Program Halted")
+                    print(f"Status: {status}")
+                    print(f"Total steps: {self.stepcount}")
                     print(f"Head Index: {self.pointer}")
                     self.list = [" "] * len(inputlist)
                     self.list[self.pointer] = self.arrow
                     
                     indices = [str(i) for i in range(0, len(inputlist))]
                     
-                    print(f"Cell indices: {indices}")
-                    print(f"Tape  Window: {inputlist}") 
-                    print(f"Head  Marker: {self.list}")
+                    print(f"Cell Indices: {indices}")
+                    print(f"Tape  Window: {inputlist}")
+                    print(f"Head  Marker: {self.list}")  
                     
-                    return self.fouroperation()
+                    return 
   
             elif str(y[0])  in ["WRITE"]   and y[1] in symbol:
                     self.stepcount +=1
                     inputlist[self.pointer] = y[1]
                     self.i +=1
                        
-                    if operation  == "1":
-                        return self.fouroperation()
+                    if operation == "1":     
+                        self.statusfortape()  
+                        return 
                 
             elif   str(y[0])  in ["GOTO"]  and y[1] in labelnocolon:
                     self.stepcount +=1
@@ -275,10 +255,10 @@ class turingmachine:
                     p = o + ":"
                     l = labeldictionary[p]
                     self.i = l[0] 
-                                        
-                    if operation  == "1":
+                    
+                    if operation == "1":     
                         self.statusfortape()  
-                        return self.fouroperation()
+                        return 
                 
             elif  str(y[0])  in ["IF"]   and y[1] in symbol and  str(y[2])  in ["GOTO"]  and  y[3] in labelnocolon:
                     self.stepcount +=1
@@ -289,34 +269,24 @@ class turingmachine:
                                     l = labeldictionary[p]
                                     self.i = l[0] 
                                     
-                                    if operation  == "1":
-                                        self.statusfortape() 
-                                        return self.fouroperation()
+                                    if operation == "1":     
+                                        self.statusfortape()  
+                                        return 
                                 
                     else:
                         self.i +=1
-                        if operation  == "1":
-                                self.statusfortape()
-                                return self.fouroperation()
+                        
+                        if operation == "1":
+                            self.statusfortape()  
+                            return 
                         
         status = "ERROR"
-        print(f"Status: {status}")
         print("Falling past the final instruction without executing HALT is a runtime error ") 
-        print(f"Total Steps: {self.stepcount}")
-        print(f"Head Index: {self.pointer}")
         
-        self.list = [" "] * len(inputlist)
-        self.list[self.pointer] = self.arrow
-        indices = [str(i) for i in range(0, len(inputlist))]
-
-        print(f"Cell Indices: {indices}")
-        print(f"Tape  Window: {inputlist}") 
-        print(f"Head  Marker: {self.list}")
-        input("press enter to proceed:")
+        self.statusfortape()
         
-        return self.fouroperation()
-        
-    def statusfortape(self):
+    def statusfortape(self): # putting various status of the tape
+        print(f"Status: {status}")
         print(f"Total steps: {self.stepcount}")
         print(f"Head Index: {self.pointer}")
         self.list = [" "] * len(inputlist)
@@ -327,105 +297,63 @@ class turingmachine:
         print(f"Cell Indices: {indices}")
         print(f"Tape  Window: {inputlist}")
         print(f"Head  Marker: {self.list}")
-        
+         
         if self.i  <= len(instructiondictionary):
                 print(f"Next Instructions: { instructiondictionary[self.i ]}")
     
-    def fouroperation(self):
+    def fouroperation(self): # the four operation in starting the turing machine
         global inputlist    
         global operation
         global status
-        print("Choose the four operation: \n 1.Step \n 2.Run \n 3.Reset \n 4.Exit")
         
-        choice = str(input("Type the number here of your chosen operation: "))
+        status ="Ready"
+        self.statusfortape()
         
-        if choice =="1":
-                
-                if status in ["ERROR","HALTED","LIMIT REACH"]:
-                        print("Reject: Reset Required")
-                        input("press enter to continue:")
-                        return self.fouroperation()
-                
-                else:         
-                        operation = "1"
-                        return self.finitestatecontrol()
-                
-        elif choice == "2": 
-                
-                if status in ["ERROR","HALTED","LIMIT REACH"]:
-                        print("Reject: Reset Required")
-                        input("press enter to continue:")
-                        return self.fouroperation() 
-                else:      
-                        operation = "2"   
-                        return self.finitestatecontrol()
+        while True:
+            print("Choose the four operation: \n 1.Step \n 2.Run \n 3.Reset \n 4.Exit")
+            
+            choice = str(input("Type the number here of your chosen operation: "))
+            
+            
+            if choice =="1":
+                    
+                    if status in ["ERROR","HALTED","LIMIT REACHED"]:
+                            print("Reject: Reset Required")
+                    
+                    else:      
+                            status = "Running"
+                            operation = "1"
+                            self.finitestatecontrol()
+                    
+            elif choice == "2": 
+                    
+                    if status in ["ERROR","HALTED","LIMIT REACHED"]:
+                            print("Reject: Reset Required")
+                             
+                    else:    
+                            status = "Running"
+                            operation = "2"   
+                            self.finitestatecontrol()
+            
+            elif choice == "3":   
+                    status = "Ready"           
+                    inputlist = copiedinput.copy()
+                    self.pointer = 0
+                    self.i = 1
+                    self.stepcount = 0
+                    print(f"Reset Successful: Initial tape restored")
+                    
+                    self.statusfortape()
+                    self.fouroperation()
+            
+            elif choice == "4":
+                    print("Program exiting")
+                    exit()       
+            else:
+                  self.fouroperation()
         
-        elif choice == "3":   
-                status = ""           
-                inputlist = copiedinput.copy()
-                self.pointer = 0
-                self.i = 1
-                self.stepcount = 0
-                print(f"Reset Sucessful: Initial tape restored")
-                print(inputlist)
-                
-                return self.fouroperation()
-        
-        elif choice == "4":
-                print("Program exiting")
-                exit()       
-        else:
-              return self.fouroperation()
-    
-    def initialoperation(self):  
-        global operation
-        global status
-        
-        # Operation when starting the program
-        print(f"Total Steps: {self.stepcount}")
-        print(f"Head Index: {self.pointer}")
-        self.list = [" "] * len(inputlist)
-        self.list[self.pointer] = self.arrow
-        indices = [str(i) for i in range(0, len(inputlist))]
-        
-        print(f"Initial Tape:")
-        print(f"Cell Indices: {indices}")
-        print(f"Tape  Window: {inputlist}") 
-        print(f"Head  Marker: {self.list}")
-        
-        input("press enter to continue:")
-        print("Choose the three operation: \n 1.Step \n 2.Run \n 3.Exit ")
-        
-        choice = input("Type the number here of your chosen operation: ")
-        print("Status: Ready")
 
-        if choice =="1":
-                operation = "1"
-                status = "Running"
-                
-                print(f"Next Instructions: { instructiondictionary[self.i ]}")
-                
-                print(f"status: {status}")
-                
-                return self.finitestatecontrol()
-        
-        elif choice == "2": 
-                operation = "2"
-                status = "Running"
-                
-                print(f"Next Instructions: { instructiondictionary[self.i ]}")
-                
-                print(f"status: {status}")
-                
-                return self.finitestatecontrol()
-        
-        elif choice == "3":
-                print("Program exiting")
-                exit()
-        else:
-                return self.initialoperation()
-              
-class inputs:
+class inputs: # the input checker and validation for tape input and positive steplimit
    def __init__(self):
         pass
 
@@ -442,11 +370,11 @@ class inputs:
             custom = str(input("Give positive steplimit number:"))
             for x in custom:
                 if x not in integer:
-                    print(f"The input {custom} is not an valid positive number")
+                    print(f"The input {custom} is not a whole valid positive number")
                     exit()
                     
             if len(custom) == 0:
-                print(f"The input {custom} is empty ")
+                print(f"The input {custom} is empty, which is invalid")
                 exit()
                             
             steplimit = int(custom)
@@ -455,10 +383,10 @@ class inputs:
              steplimit =  10000
              
         else:
-            return self.userinput1()
+            self.userinput1()
            
         if steplimit <= 0:
-                print(f"The input {steplimit} is not an valid positive number")
+                print(f"The input {steplimit} is not a whole valid positive number")
                 exit()
         
         #User input for initial tape
@@ -473,13 +401,18 @@ class inputs:
     
         for l in userinput:
                 if  l.isspace() :
-                        print(f"There whitespace on the input {userinput}") 
+                        print(f"There whitespace on the input {userinput}. which is invalid") 
                         exit()
                         
+                elif l not in symbol:
+                        print("The tape input is invalid due to having symbol that is not in the valid list") 
+                        exit()    
+                           
                 inputlist.extend(l)  
                 copiedinput = inputlist.copy()
                        
 if __name__ == "__main__": 
+        
         #Class
         errorcheckers= errorchecker()
         userinputs = inputs()
@@ -498,6 +431,6 @@ if __name__ == "__main__":
         errorcheckers.syntaxchecker()
 
         userinputs.userinput1()
-        turingmachineobject.initialoperation()
+        turingmachineobject.fouroperation()
         
-       
+      
